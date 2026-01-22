@@ -8,6 +8,9 @@ import com.example.security.dto.UserDTO;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController
@@ -25,5 +28,13 @@ public class UserController {
         userService.saveUser(userDTO);
         return "User registered successfully";
     }
+
+    @GetMapping("/user1")
+    public UserDTO getMethodName(@RequestParam String name) {
+       return userService.getUserByName(name);
+        
+    }
+
+    
     
 }

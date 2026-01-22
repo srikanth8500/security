@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -23,7 +24,7 @@ public class SecurityConfig {
     {
             http
         .csrf(csrf -> csrf
-            .ignoringRequestMatchers("/h2-console/**")
+            .ignoringRequestMatchers("/h2-console/**",  "/auth/**")
         )
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(
@@ -33,10 +34,12 @@ public class SecurityConfig {
             ).permitAll()
             .anyRequest().authenticated()
         )
+        .sessionManagement(sessionconfig -> sessionconfig.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .headers(headers -> headers
             .frameOptions(frame -> frame.disable())
         )
-        .httpBasic(Customizer.withDefaults());
+        .httpBasic(Customizer.withDefaults()).userDetailsService(userDetailsService)
+        ;
         return http.build();
     }
 }

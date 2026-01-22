@@ -29,9 +29,18 @@ public class UserService implements UserDetailsService {
         userRepo.save(newUser);
     }
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepo.findByName(username).orElseThrow(() -> new UsernameNotFoundException("user not found"+username));
+    public UserDTO getUserByName(String name) {
+        User user = userRepo.findByName(name).orElseThrow(() -> new UsernameNotFoundException("User not found: " + name));
+        return new UserDTO(user.getName(), user.getRoles(), null); // Do not expose password
     }
 
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        User user = userRepo.findByName(username).orElseThrow(() -> new UsernameNotFoundException("user not found"+username));
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getName())
+                .password(user.getPassword())
+                .authorities(user.getRoles())
+                .build();
+    }
 }
